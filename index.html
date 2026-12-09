@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>ZenTask | Kanban Board</title>
+    <script src='https://cdn.tailwindcss.com'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'></script>
+    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'>
+    <style>
+        .column-height { min-height: calc(100vh - 200px); }
+        .task-card:hover .delete-btn { opacity: 1; }
+        .drag-over { border: 2px dashed #4f46e5; background-color: #f5f3ff; }
+    </style>
+</head>
+<body class='bg-slate-50 text-slate-900 font-sans'>
+    <div id='app' class='min-h-screen flex flex-col'>
+        <!-- Header -->
+        <header class='bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center sticky top-0 z-10'>
+            <div class='flex items-center gap-2'>
+                <div class='bg-indigo-600 p-2 rounded-lg'>
+                    <i class='fas fa-check-double text-white'></i>
+                </div>
+                <h1 class='text-xl font-bold tracking-tight'>ZenTask</h1>
+            </div>
+            <button onclick='openModal()' class='bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-all flex items-center gap-2'>
+                <i class='fas fa-plus'></i> New Task
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class='flex-1 p-6 overflow-x-auto'>
+            <div class='flex gap-6 min-w-max h-full'>
+                <!-- Todo Column -->
+                <div class='w-80 flex flex-col'>
+                    <div class='flex items-center justify-between mb-4 px-2'>
+                        <h2 class='font-semibold text-slate-600 flex items-center gap-2'>
+                            <span class='w-2 h-2 rounded-full bg-slate-400'></span> TODO
+                        </h2>
+                        <span id='todo-count' class='bg-slate-200 text-slate-600 text-xs font-bold px-2 py-1 rounded-full'>0</span>
+                    </div>
+                    <div id='todo-list' ondrop='drop(event, "todo")' ondragover='allowDrop(event)' ondragleave='dragLeave(event)' class='column-height bg-slate-100/50 rounded-xl p-3 flex flex-col gap-3 transition-colors'></div>
+                </div>
+
+                <!-- Doing Column -->
+                <div class='w-80 flex flex-col'>
+                    <div class='flex items-center justify-between mb-4 px-2'>
+                        <h2 class='font-semibold text-slate-600 flex items-center gap-2'>
+                            <span class='w-2 h-2 rounded-full bg-blue-500'></span> DOING
+                        </h2>
+                        <span id='doing-count' class='bg-blue-100 text-blue-600 text-xs font-bold px-2 py-1 rounded-full'>0</span>
+                    </div>
+                    <div id='doing-list' ondrop='drop(event, "doing")' ondragover='allowDrop(event)' ondragleave='dragLeave(event)' class='column-height bg-slate-100/50 rounded-xl p-3 flex flex-col gap-3 transition-colors'></div>
+                </div>
+
+                <!-- Done Column -->
+                <div class='w-80 flex flex-col'>
+                    <div class='flex items-center justify-between mb-4 px-2'>
+                        <h2 class='font-semibold text-slate-600 flex items-center gap-2'>
+                            <span class='w-2 h-2 rounded-full bg-emerald-500'></span> DONE
+                        </h2>
+                        <span id='done-count' class='bg-emerald-100 text-emerald-600 text-xs font-bold px-2 py-1 rounded-full'>0</span>
+                    </div>
+                    <div id='done-list' ondrop='drop(event, "done")' ondragover='allowDrop(event)' ondragleave='dragLeave(event)' class='column-height bg-slate-100/50 rounded-xl p-3 flex flex-col gap-3 transition-colors'></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id='modal' class='fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center z-50'>
+        <div class='bg-white rounded-2xl shadow-xl w-full max-w-md p-6 m-4'>
+            <div class='flex justify-between items-center mb-6'>
+                <h3 class='text-xl font-bold'>Create New Task</h3>
+                <button onclick='closeModal()' class='text-slate-400 hover:text-slate-600'><i class='fas fa-times'></i></button>
+            </div>
+            <form id='task-form' class='space-y-4'>
+                <div>
+                    <label class='block text-sm font-medium text-slate-700 mb-1'>Title</label>
+                    <input type='text' id='task-title' required class='w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none'>
+                </div>
+                <div>
+                    <label class='block text-sm font-medium text-slate-700 mb-1'>Description</label>
+                    <textarea id='task-desc' rows='3' class='w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none'></textarea>
+                </div>
+                <div>
+                    <label class='block text-sm font-medium text-slate-700 mb-1'>Priority</label>
+                    <select id='task-priority' class='w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none'>
+                        <option value='low'>Low</option>
+                        <option value='medium' selected>Medium</option>
+                        <option value='high'>High</option>
+                    </select>
+                </div>
+                <div class='pt-4'>
+                    <button type='submit' class='w-full bg-indigo-600 text-white py-2 rounded-lg font-bold hover:bg-indigo-700 transition-colors'>Create Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src='app.js'></script>
+</body>
+</html>
